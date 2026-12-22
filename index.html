@@ -134,6 +134,29 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .warn{font-size:14px;color:var(--mut);margin-bottom:14px}
 .warn b{color:var(--mar)}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+.allb{border-style:dashed!important;color:var(--mar)!important}
+.ractions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
+#rep{border:1px solid var(--lin);padding:28px}
+#rep h2{font-size:28px}#rep h3{font-size:19px;margin:26px 0 10px}
+#rep small{color:var(--mut)}
+.rh{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:16px}
+.rh small{color:var(--mar)!important;font-weight:600}
+.rlogo{width:90px;background:var(--nav);padding:8px;border-radius:4px}
+.rmeta{display:grid;grid-template-columns:2fr 2fr 1fr;gap:12px}
+@media(max-width:620px){.rmeta{grid-template-columns:minmax(0,1fr)}#rep{padding:16px}}
+.rt{width:100%;border-collapse:collapse;font-size:15px}
+.rt th{text-align:left;color:var(--ink);border-bottom:2px solid var(--ink);padding:6px 8px;font-weight:600}
+.rt td{border-bottom:1px solid var(--lin);padding:7px 8px;vertical-align:top}
+.rt tr.tv td{background:color-mix(in srgb,var(--mar) 12%,transparent)}
+.tvl{color:var(--mar);font-size:13px}
+.rsum{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--lin);border:1px solid var(--lin);margin:16px 0}
+.rsum div{background:var(--card);padding:12px 14px;font-size:14px;color:var(--mut)}
+.rsum strong{display:block;font-size:26px;color:var(--ink)}
+@media(max-width:620px){.rsum{grid-template-columns:repeat(2,minmax(0,1fr))}.rt{font-size:13px}}
+#rep{overflow-x:auto}
+@media print{header,nav,.print,footer,.noprint{display:none!important}body{background:#fff;color:#2a2f3a;font-size:11pt}main .wrap{padding:0;max-width:none}#rep{border:0;padding:0}
+ #rep input{border:0;padding:0;min-height:0;font-weight:600;color:#1d2d5c}.rlogo{-webkit-print-color-adjust:exact;print-color-adjust:exact}.rt tr.tv td{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+ @page{size:A4;margin:14mm}}
 footer{background:var(--nav);color:#aeb6cf;font-size:14px}
 footer .wrap{padding-top:18px;padding-bottom:18px}
 </style></head><body>
@@ -204,16 +227,20 @@ ${pend?`<p class="hint">${pend} tarefa(s) ainda sem classificação na etapa 2.<
 ${l.length?`<div class="rows">${l.map(t=>{const q=t.tipo==='fazer'?'Eu':t.quem,ac=t.acomp||(t.tipo==='fazer'?'':ACOMP[MAT2AC[t.mat]]||'');return `<div class="t4"><h4>${esc(t.nome)}</h4><label>Quem assume<input data-f="quem" data-id="${t.id}" value="${esc(q)}"${t.tipo==='fazer'?' disabled':''}></label><label>A partir de<input type="date" data-f="inicio" data-id="${t.id}" value="${esc(t.inicio)}"></label><label>Como acompanhar<select data-f="acomp" data-id="${t.id}"><option value="">Escolha</option>${ACOMP.map(a=>`<option${a===ac?' selected':''}>${a}</option>`).join('')}</select></label><label class="full">O que ficou combinado<input data-f="obs" data-id="${t.id}" value="${esc(t.obs)}"></label></div>`}).join('')}</div>`:'<p class="empty">Sem tarefas classificadas ainda.</p>'}
 ${el.length?`<h3 class="sec" style="margin-top:30px">Deixar de fazer ou adiar</h3><p class="hint">Combine com quem precisa saber e marque quando vai revisar a decisão.</p><div class="rows">${el.map(t=>`<div class="t4"><h4>${esc(t.nome)}</h4><label class="full" style="grid-column:2/-1">Revisar a decisão em<input type="date" data-f="inicio" data-id="${t.id}" value="${esc(t.inicio)}"></label></div>`).join('')}</div>`:''}
 ${dv.length?`<h3 class="sec" style="margin-top:30px">O que eu preciso desenvolver</h3><ul class="dev">${dv.map(t=>`<li>${esc(t.euOque)} <span style="color:var(--mut)">(${esc(t.nome)})</span></li>`).join('')}</ul>`:''}
-<div class="foot" style="justify-content:flex-start"><button class="btn m" data-a="copiar">Copiar o plano</button><span id="msg"></span></div>`}];
+<div class="foot" style="justify-content:flex-start"><button class="btn" data-a="rep" data-k="lider">Ver relatório final</button><button class="btn m" data-a="copiar">Copiar o plano</button><span id="msg"></span></div>`}];
 
 
-const EQ0=()=>({tarefa:'',funcao:'',passos:[{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''}],trava:'',causa:[],muda:[],ideia:'',testar:'',quem:'',certo:''});
+const EQ0=()=>({tarefa:'',funcao:'',passos:[{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''}],trava:[],causa:[],muda:[],ideia:'',testar:'',quem:'',certo:''});
 const DEST=[['eu','Preciso fazer eu'],['outro','Outra pessoa pode'],['tirar','Dá para tirar']];
 const CAUSAS=['Fico esperando alguém ou alguma coisa','Procuro material ou informação','Tenho que refazer','Sou interrompido no meio','A informação chega atrasada ou errada'];
 const MUDA=['Tirar','Juntar com outro passo','Fazer ao mesmo tempo que outro','Passar para outra pessoa','Fazer de um jeito mais simples','Usar uma ferramenta ou modelo pronto'];
-const E=()=>S.eq||(S.eq=EQ0());
-function prompt(){const e=E(),ps=e.passos.filter(p=>p.t.trim()).map(p=>p.t.trim()).join('; '),tv=e.passos[+e.trava-1];
- return `Eu trabalho como ${e.funcao.trim()||'(sua função)'}. Uma tarefa minha é ${(t=>t?t[0].toLowerCase()+t.slice(1):'(a tarefa)')(e.tarefa.trim())}. Hoje faço assim: ${ps||'(os passos)'}. Onde mais demoro é ${tv&&tv.t.trim()?tv.t.trim():'(o passo que trava)'}${e.causa.length?', porque '+e.causa.join(', ').toLowerCase():''}. Me dê 3 ideias simples para fazer isso em menos tempo, sem gastar dinheiro.`}
+const E=()=>{const e=S.eq||(S.eq=EQ0());if(!Array.isArray(e.trava))e.trava=e.trava?[String(e.trava)]:[];return e};
+function prompt(){const e=E(),ps=e.passos.filter(p=>p.t.trim()).map(p=>p.t.trim()).join('; '),tv=e.trava.map(n=>e.passos[+n-1]).filter(p=>p&&p.t.trim()).map(p=>p.t.trim());
+ return `Eu trabalho como ${e.funcao.trim()||'(sua função)'}. Uma tarefa minha é ${(t=>t?t[0].toLowerCase()+t.slice(1):'(a tarefa)')(e.tarefa.trim())}. Hoje faço assim: ${ps||'(os passos)'}. Onde mais demoro é ${tv.length?tv.join(' e '):'(o passo que trava)'}${e.causa.length?', porque '+e.causa.join(', ').toLowerCase():''}. Me dê 3 ideias simples para fazer isso em menos tempo, sem gastar dinheiro.`}
+
+const ALL={causa:()=>CAUSAS,muda:()=>MUDA,trava:()=>E().passos.map((p,i)=>p.t.trim()?String(i+1):null).filter(Boolean)};
+function allBtn(k){const all=ALL[k](),on=all.length&&all.every(v=>E()[k].includes(v));return `<button class="allb" data-a="all" data-k="${k}">${on?'Desmarcar todos':'Marcar todos'}</button>`}
+function trvBtns(){const e=E(),l=e.passos.map((p,i)=>p.t.trim()?`<button data-a="tg" data-k="trava" data-v="${i+1}" aria-pressed="${e.trava.includes(String(i+1))}">${i+1}. ${esc(p.t)}</button>`:'').join('');return l?l+allBtn('trava'):'<span class="hint">Escreva os passos acima para escolher aqui.</span>'}
 function eqTot(){return E().passos.reduce((a,p)=>a+num(p.m),0)}
 function VE(){const e=E();return `<div class="lead"><h2>Para onde vai o tempo de uma tarefa?</h2><p>Escolha uma tarefa sua, escreva o passo a passo e descubra onde ela trava. Depois pesquise um jeito de fazer em menos tempo.</p></div>
 <div class="cafe"><h3>Exemplo: passar um café</h3>
@@ -228,11 +255,11 @@ function VE(){const e=E();return `<div class="lead"><h2>Para onde vai o tempo de
 <div class="rows">${e.passos.map((p,i)=>`<div class="p1"><b>${i+1}</b><label class="q">Passo<input data-p="${i}" data-pf="t" value="${esc(p.t)}"></label><label class="r">Quem faz<select data-p="${i}" data-pf="d"><option value="">Escolha</option>${DEST.map(([k,n])=>`<option value="${k}"${p.d===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="r">Minutos<input data-p="${i}" data-pf="m" inputmode="numeric" value="${esc(p.m)}"></label><button class="x" data-a="pdel" data-i="${i}" aria-label="Remover passo">×</button></div>`).join('')}</div>
 <button class="add" data-a="padd">Adicionar passo</button><p class="tot" id="tot">Total hoje: ${eqTot()} min</p></div>
 <div class="eqs"><h3><span>2</span>Onde a tarefa trava?</h3>
-<label>O passo que mais atrasa<select data-e="trava"><option value="">Escolha o passo</option>${e.passos.map((p,i)=>p.t.trim()?`<option value="${i+1}"${e.trava==i+1?' selected':''}>${i+1}. ${esc(p.t)}</option>`:'').join('')}</select></label>
-<p class="hint" style="margin:6px 0 8px">Por quê? Marque o que mais acontece.</p>
-<div class="seg multi">${CAUSAS.map(c=>`<button data-a="tg" data-k="causa" data-v="${esc(c)}" aria-pressed="${e.causa.includes(c)}">${c}</button>`).join('')}</div></div>
-<div class="eqs"><h3><span>3</span>O que dá para mudar nesse passo?</h3>
-<div class="seg multi">${MUDA.map(c=>`<button data-a="tg" data-k="muda" data-v="${esc(c)}" aria-pressed="${e.muda.includes(c)}">${c}</button>`).join('')}</div></div>
+<p class="hint" style="margin:0 0 8px">Quais passos mais atrasam? Pode marcar mais de um.</p><div class="seg multi" id="trv">${trvBtns()}</div>
+<p class="hint" style="margin:18px 0 8px">Por quê? Pode marcar mais de um.</p>
+<div class="seg multi">${CAUSAS.map(c=>`<button data-a="tg" data-k="causa" data-v="${esc(c)}" aria-pressed="${e.causa.includes(c)}">${c}</button>`).join('')}${allBtn('causa')}</div></div>
+<div class="eqs"><h3><span>3</span>O que dá para mudar?</h3><p class="hint" style="margin:0 0 8px">Pode marcar mais de um.</p>
+<div class="seg multi">${MUDA.map(c=>`<button data-a="tg" data-k="muda" data-v="${esc(c)}" aria-pressed="${e.muda.includes(c)}">${c}</button>`).join('')}${allBtn('muda')}</div></div>
 <div class="eqs"><h3><span>4</span>Pesquise além do que você já conhece</h3>
 <p class="hint">Tire 5 minutos para perguntar a uma inteligência artificial ou pesquisar no Google. A pergunta abaixo se monta sozinha com o que você preencheu.</p>
 <label>Minha função<input data-e="funcao" value="${esc(e.funcao)}"></label>
@@ -244,15 +271,43 @@ function VE(){const e=E();return `<div class="lead"><h2>Para onde vai o tempo de
 <label>O que eu vou testar<input data-e="testar" value="${esc(e.testar)}"></label>
 <label>Preciso de quem para isso<input data-e="quem" value="${esc(e.quem)}"></label>
 <label>Como vou saber se deu certo<input data-e="certo" value="${esc(e.certo)}"></label>
-<div class="foot" style="justify-content:flex-start"><button class="btn m" data-a="ceq">Copiar meu mapa</button><button class="btn s" data-a="eqlimpar">Começar de novo</button><span id="msg"></span></div></div>`}
+<div class="foot" style="justify-content:flex-start"><button class="btn" data-a="rep" data-k="equipe">Ver relatório final</button><button class="btn m" data-a="ceq">Copiar meu mapa</button><button class="btn s" data-a="eqlimpar">Começar de novo</button><span id="msg"></span></div></div>`}
 function eqText(){const e=E();let o=`MAPA DA MINHA TAREFA\nTarefa: ${e.tarefa}\n\nPasso a passo:\n`;
  e.passos.filter(p=>p.t.trim()).forEach((p,i)=>{o+=`${i+1}. ${p.t}${p.d?' ('+DEST.find(x=>x[0]===p.d)[1].toLowerCase()+')':''}${p.m?' - '+p.m+' min':''}\n`});
- o+=`Total hoje: ${eqTot()} min\n`;if(e.trava)o+=`\nOnde trava: passo ${e.trava}${e.causa.length?' ('+e.causa.join(', ').toLowerCase()+')':''}\n`;
+ o+=`Total hoje: ${eqTot()} min\n`;if(e.trava.length)o+=`\nOnde trava: passo ${e.trava.join(', ')}\n`;if(e.causa.length)o+=`Por quê: ${e.causa.join(', ').toLowerCase()}\n`;
  if(e.muda.length)o+=`O que dá para mudar: ${e.muda.join(', ').toLowerCase()}\n`;if(e.ideia)o+=`\nIdeia que achei: ${e.ideia}\n`;
  if(e.testar)o+=`\nVou testar: ${e.testar}\n`;if(e.quem)o+=`Preciso de: ${e.quem}\n`;if(e.certo)o+=`Vou saber que deu certo quando: ${e.certo}\n`;return o}
+
+const hoje=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}/${String(d.getMonth()+1).padStart(2,'0')}/${d.getFullYear()}`};
+const br=d=>d?d.split('-').reverse().join('/'):'';
+const TN=k=>(TIPOS.find(x=>x[0]===k)||['','Sem classificação'])[1];
+const MN=k=>(MAT.find(x=>x[0]===k)||['',''])[1];
+function repHead(t){return `<div class="rh"><div><small>Relatório final</small><h2>${t}</h2></div><img src="logo-escuro.png" alt="" class="rlogo"></div>
+<div class="rmeta"><label>Nome<input data-r="rn" value="${esc(S.rn||'')}"></label><label>Empresa ou setor<input data-r="re" value="${esc(S.re||'')}"></label><label>Data<input data-r="rd" value="${esc(S.rd||'')}"></label></div>`}
+function repLider(){const l=nomes(),d=num(S.hN),tt=tot(l),by=k=>tot(l.filter(t=>t.tipo===k)),fica=by('fazer')+tot(l.filter(t=>!t.tipo)),dv=l.filter(t=>t.eu&&t.euOque.trim()),el=l.filter(t=>t.tipo==='eliminar'),pl=l.filter(t=>t.tipo!=='eliminar');
+return repHead('Menos tempo, mesma entrega: plano do líder')+`
+<h3>1. Rotina: antes e agora</h3><table class="rt"><tr><th></th><th>Antes</th><th>Agora</th></tr><tr><td>Horas de trabalho por semana</td><td>${esc(S.hA)||'-'}</td><td>${esc(S.hN)||'-'}</td></tr><tr><td>Pessoas no time, por dia</td><td>${esc(S.pA)||'-'}</td><td>${esc(S.pN)||'-'}</td></tr></table>
+${S.mudou?`<p><b>O que mudou:</b> ${esc(S.mudou)}</p>`:''}
+<div class="rsum"><div><strong>${fh(tt)}</strong>tarefas listadas</div><div><strong>${fh(d)}</strong>tempo de agora</div><div><strong>${fh(fica)}</strong>ficam com o líder</div><div><strong>${fh(by('delegar')+by('desenvolver')+by('eliminar'))}</strong>saem da agenda do líder</div></div>
+<h3>2. Destino de cada tarefa e plano</h3>
+<table class="rt"><tr><th>Tarefa</th><th>Horas</th><th>Destino</th><th>Quem assume</th><th>Como está</th><th>A partir de</th><th>Acompanhamento</th></tr>
+${pl.map(t=>`<tr><td>${esc(t.nome)}${t.obs?`<br><small>${esc(t.obs)}</small>`:''}</td><td>${fh(num(t.horas))}</td><td>${TN(t.tipo)}</td><td>${t.tipo==='fazer'?'Eu':esc(t.quem)||'-'}</td><td>${MN(t.mat)||'-'}</td><td>${br(t.inicio)||'-'}</td><td>${esc(t.acomp||(t.tipo&&t.tipo!=='fazer'?ACOMP[MAT2AC[t.mat]]||'':''))||'-'}</td></tr>`).join('')}</table>
+${el.length?`<h3>3. Deixar de fazer ou adiar</h3><ul>${el.map(t=>`<li>${esc(t.nome)} (${fh(num(t.horas))})${t.inicio?`, revisar em ${br(t.inicio)}`:''}</li>`).join('')}</ul>`:''}
+<h3>${el.length?4:3}. O que eu preciso desenvolver</h3>${dv.length?`<ul>${dv.map(t=>`<li>${esc(t.euOque)} <small>(${esc(t.nome)})</small></li>`).join('')}</ul>`:'<p class="hint">Nada registrado.</p>'}`}
+function repEquipe(){const e=E(),ps=e.passos.filter(p=>p.t.trim());
+return repHead('Mapa da minha tarefa')+`
+<p><b>Tarefa:</b> ${esc(e.tarefa)||'-'}${e.funcao?` &nbsp;·&nbsp; <b>Função:</b> ${esc(e.funcao)}`:''}</p>
+<h3>1. Passo a passo</h3><table class="rt"><tr><th>#</th><th>Passo</th><th>Quem faz</th><th>Minutos</th></tr>
+${e.passos.map((p,i)=>p.t.trim()?`<tr${e.trava.includes(String(i+1))?' class="tv"':''}><td>${i+1}</td><td>${esc(p.t)}${e.trava.includes(String(i+1))?' <b class="tvl">trava aqui</b>':''}</td><td>${p.d?DEST.find(x=>x[0]===p.d)[1]:'-'}</td><td>${esc(p.m)||'-'}</td></tr>`:'').join('')}
+<tr><td></td><td><b>Total</b></td><td></td><td><b>${eqTot()} min</b></td></tr></table>
+<h3>2. Onde trava e por quê</h3><p>${e.trava.length?'Passos '+e.trava.join(', '):'Não marcado'}.</p>${e.causa.length?`<ul>${e.causa.map(c=>`<li>${c}</li>`).join('')}</ul>`:''}
+<h3>3. O que dá para mudar</h3>${e.muda.length?`<ul>${e.muda.map(c=>`<li>${c}</li>`).join('')}</ul>`:'<p class="hint">Não marcado.</p>'}
+<h3>4. Ideia da pesquisa</h3><p>${esc(e.ideia)||'-'}</p>
+<h3>5. Minha melhoria da semana</h3><table class="rt"><tr><td>O que vou testar</td><td>${esc(e.testar)||'-'}</td></tr><tr><td>Preciso de</td><td>${esc(e.quem)||'-'}</td></tr><tr><td>Vou saber que deu certo quando</td><td>${esc(e.certo)||'-'}</td></tr></table>`}
+function VR(){return `<div class="noprint ractions"><button class="btn s" data-a="repx">Voltar</button><button class="btn" data-a="print">Imprimir ou salvar em PDF</button><button class="btn m" data-a="rcopy">Copiar relatório</button><span id="rmsg"></span></div><article id="rep">${S.rep==='equipe'?repEquipe():repLider()}</article>`}
 function steps(){$('steps').innerHTML=STEPS.map(([a,b],i)=>`<button data-go="${i}"${S.step===i?' aria-current="step"':''}><b>${a}</b><span>${b}</span></button>`).join('')}
 function render(focus){const eqm=S.mode==='equipe';$('nv').hidden=eqm;$('mL').setAttribute('aria-selected',!eqm);$('mE').setAttribute('aria-selected',eqm);
- if(eqm){$('view').innerHTML=VE()}else{steps();$('view').innerHTML=V[S.step]()+`<div class="foot">${S.step?`<button class="btn s" data-go="${S.step-1}">Voltar</button>`:'<span></span>'}${S.step<3?`<button class="btn" data-go="${S.step+1}">Próxima etapa</button>`:''}</div>`}
+ if(S.rep){$('nv').hidden=true;$('view').innerHTML=VR()}else if(eqm){$('view').innerHTML=VE()}else{steps();$('view').innerHTML=V[S.step]()+`<div class="foot">${S.step?`<button class="btn s" data-go="${S.step-1}">Voltar</button>`:'<span></span>'}${S.step<3?`<button class="btn" data-go="${S.step+1}">Próxima etapa</button>`:''}</div>`}
  if(focus){const e=document.querySelector(focus);e&&e.focus()}}
 function get(id){return S.tarefas.find(t=>t.id===id)}
 function planText(){const l=nomes();let o='PLANO: MENOS TEMPO, MESMA ENTREGA\n\n';
@@ -269,16 +324,22 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]'
  else if(a==='limpar'){S={...vazio(),mode:'lider',eq:S.eq};save();render()}
  else if(a==='exemplo'){S={...exemplo(),ex:1,mode:'lider',eq:S.eq};save();render()}
  else if(a==='padd'){E().passos.push({t:'',d:'',m:''});save();render();const ins=document.querySelectorAll('[data-pf=t]');ins[ins.length-1].focus()}
- else if(a==='pdel'){const e=E();e.passos.splice(+b.dataset.i,1);if(!e.passos.length)e.passos.push({t:'',d:'',m:''});if(+e.trava>e.passos.length)e.trava='';save();render()}
+ else if(a==='pdel'){const e=E();e.passos.splice(+b.dataset.i,1);if(!e.passos.length)e.passos.push({t:'',d:'',m:''});e.trava=e.trava.filter(n=>+n<=e.passos.length);save();render()}
  else if(a==='tg'){const l=E()[b.dataset.k],v=b.dataset.v,i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);save();render(`[data-a=tg][data-k=${b.dataset.k}][data-v="${CSS.escape(v)}"]`)}
+ else if(a==='all'){const k=b.dataset.k,all=ALL[k](),l=E()[k],on=all.every(v=>l.includes(v));E()[k]=on?[]:[...all];save();render(`[data-a=all][data-k=${k}]`)}
+ else if(a==='rep'){S.rep=b.dataset.k;if(!S.rd)S.rd=hoje();save();render();scrollTo(0,0)}
+ else if(a==='repx'){S.rep=null;save();render()}
+ else if(a==='print'){window.print()}
+ else if(a==='rcopy'){let ok=false;try{await navigator.clipboard.writeText($('rep').innerText);ok=true}catch(_){}$('rmsg').textContent=ok?'Relatório copiado.':'Não foi possível copiar aqui.'}
  else if(a==='eqlimpar'){S.eq=EQ0();save();render()}
  else if(a==='cprm'||a==='ceq'){const t=a==='cprm'?prompt():eqText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
   if(a==='ceq')$('msg').textContent=ok?'Copiado. Cole no WhatsApp ou no e-mail.':'Não foi possível copiar aqui.';else b.textContent=ok?'Pergunta copiada':'Selecione e copie o texto'}
  else if(a==='copiar'){try{await navigator.clipboard.writeText(planText());$('msg').textContent='Plano copiado. Cole no WhatsApp ou no e-mail.'}catch(_){$('msg').textContent='Não foi possível copiar aqui.'}}});
 document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.r){S[el.dataset.r]=el.value;save();return}
  if(el.dataset.e||el.dataset.p){const q=E();if(el.dataset.e)q[el.dataset.e]=el.value;else q.passos[+el.dataset.p][el.dataset.pf]=el.value;save();
   const pr=$('prm');if(pr)pr.textContent=prompt();const tt=$('tot');if(tt)tt.textContent='Total hoje: '+eqTot()+' min';
-  if(el.dataset.pf==='t'){const sel=document.querySelector('[data-e=trava]');if(sel){const v=q.trava;sel.innerHTML='<option value="">Escolha o passo</option>'+q.passos.map((p,i)=>p.t.trim()?`<option value="${i+1}"${v==i+1?' selected':''}>${i+1}. ${esc(p.t)}</option>`:'').join('')}}
+  if(el.dataset.pf==='t'){const tv=$('trv');if(tv)tv.innerHTML=trvBtns()}
   return}
  if(['hA','hN','pA','pN','mudou'].includes(el.id)){S[el.id]=el.value;S.ex=0}
  else if(el.dataset.f){const t=get(el.dataset.id);if(!t)return;t[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;S.ex=0;
@@ -286,7 +347,7 @@ document.addEventListener('input',e=>{const el=e.target;
  else return;save();if(S.step===0)$('b1').innerHTML=balance1()});
 document.addEventListener('change',e=>{if(e.target.dataset.e||e.target.dataset.p){const q=E();if(e.target.dataset.e)q[e.target.dataset.e]=e.target.value;else q.passos[+e.target.dataset.p][e.target.dataset.pf]=e.target.value;save();const pr=$('prm');if(pr)pr.textContent=prompt();return}if(e.target.dataset.f==='prazo'||e.target.dataset.f==='acomp')save()});
 
-function route(){const h=location.hash.slice(1);if(h==='equipe'||h==='lider'){S.mode=h==='equipe'?'equipe':'lider';save();render()}}
+function route(){const h=location.hash.slice(1);if(h==='equipe'||h==='lider'){S.rep=null;S.mode=h==='equipe'?'equipe':'lider';save();render()}}
 function start(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!Array.isArray(S.tarefas))S={...exemplo(),ex:1};
  const h=location.hash.slice(1);if(h==='equipe'||h==='lider')S.mode=h;render()}
 addEventListener('hashchange',route);
