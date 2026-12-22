@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Menos tempo, mesma entrega</title>
+<meta name="description" content="Ferramenta interativa de gestão do tempo e delegação para líderes, em quatro etapas: mapear a rotina, classificar as tarefas, avaliar quem do time pode assumir e montar o plano. Mostra em barras quantas horas as tarefas somam frente às horas disponíveis. Inclui atividades impressas para a equipe: um mapa do passo a passo de uma tarefa para achar onde ela trava e uma dinâmica com cartões e fichas de tempo. Visual limpo em azul-marinho, branco e marrom, com folhas A4 para imprimir.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121a33);--ink:light-dark(#1d2d5c,#eef1f7);--txt:light-dark(#2a2f3a,#d9deea);--mut:light-dark(#646b7a,#a3abc0);--lin:light-dark(#e4e1de,#2c365a);--soft:light-dark(#f5f6f9,#19224199);--nav:#1d2d5c;--mar:light-dark(#82583E,#c79a78);--card:light-dark(#fff,#18213f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--txt);font:17px/1.55 "Josefin Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{color:var(--ink);margin:0;line-height:1.08;font-weight:700}
+p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--mar);outline-offset:2px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+header{background:var(--nav);color:#eef1f7}
+header .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:18px;padding-top:34px;padding-bottom:26px}
+header h1{color:#fff;font-size:clamp(34px,6vw,52px);letter-spacing:-.5px}
+header p{color:#c9cfe0;max-width:46ch;margin-top:10px}
+header img{width:118px;height:auto;opacity:.95}
+nav{background:var(--nav);border-top:1px solid #33437a;position:sticky;top:0;z-index:5}
+nav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+nav button{background:none;border:0;border-bottom:4px solid transparent;color:#aeb6cf;padding:14px 6px 11px;min-height:56px;cursor:pointer;text-align:left;line-height:1.2;font-size:15px}
+nav button b{display:block;font-size:13px;font-weight:600;color:#c79a78;margin-bottom:3px}
+nav button[aria-current=step]{color:#fff;border-bottom-color:#c79a78}
+@media(max-width:620px){nav button span{display:none}nav button{text-align:center}nav button b{font-size:15px;margin:0}}
+main .wrap{padding-top:34px;padding-bottom:60px}
+.lead{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:end;margin-bottom:28px}
+.lead h2{font-size:clamp(28px,4.4vw,40px)}
+.lead p{color:var(--mut)}
+@media(max-width:760px){.lead{grid-template-columns:minmax(0,1fr)}}
+.ex{font-size:14px;color:var(--mut);margin:-14px 0 22px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ex button{background:none;border:0;border-bottom:1px solid var(--mar);color:var(--mar);padding:4px 0;cursor:pointer;font-size:14px;min-height:32px}
+.duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px;background:var(--lin);border:1px solid var(--lin);margin-bottom:26px}
+.duo>div{background:var(--card);padding:20px 22px}
+.duo h3{font-size:20px;margin-bottom:14px}
+.duo>div:last-child h3{color:var(--mar)}
+@media(max-width:560px){.duo{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:15px;color:var(--mut);margin-bottom:12px}
+input,select,textarea{display:block;width:100%;margin-top:5px;padding:10px 12px;font-size:16px;border:1px solid var(--lin);border-radius:6px;background:var(--bg);min-height:46px}
+textarea{min-height:92px;resize:vertical;line-height:1.45}
+input:focus,select:focus,textarea:focus{border-color:var(--mar);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--mar) 25%,transparent)}
+.big{font-size:15px;color:var(--mut);margin-bottom:26px}
+.big textarea{margin-top:8px}
+.sec{font-size:22px;margin:8px 0 6px}
+.hint{color:var(--mut);font-size:15px;margin-bottom:16px}
+.rows{border-top:1px solid var(--lin)}
+.t1{display:grid;grid-template-columns:minmax(0,1fr) 110px 150px 44px;gap:12px;align-items:end;padding:12px 0;border-bottom:1px solid var(--lin)}
+.t1 label{margin:0}
+.x{background:none;border:0;color:var(--mut);font-size:26px;line-height:1;width:44px;height:46px;cursor:pointer;border-radius:6px}
+.x:hover{color:var(--mar)}
+@media(max-width:620px){.t1{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.t1 label:first-child{grid-column:1/-1}}
+.add{margin-top:14px;background:none;border:1px dashed var(--mar);color:var(--mar);border-radius:6px;padding:10px 18px;min-height:46px;cursor:pointer;font-weight:600}
+.bal{margin:30px 0 6px;padding:24px;background:var(--soft);border-left:4px solid var(--mar)}
+.bal h3{font-size:24px;margin-bottom:4px}
+.bal p{color:var(--mut);font-size:15px;margin-bottom:16px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 64px;gap:12px;align-items:center;margin:8px 0;font-size:15px}
+.bar i{display:block;height:22px;background:var(--lin);position:relative}
+.bar i s{position:absolute;inset:0 auto 0 0;background:var(--ink)}
+.bar.m i s{background:var(--mar)}
+.bar.o i s{background:color-mix(in srgb,var(--ink) 35%,transparent)}
+.bar em{font-style:normal;font-weight:700;color:var(--ink);text-align:right}
+@media(max-width:520px){.bar{grid-template-columns:minmax(0,1fr) 56px}.bar i{grid-column:1/-1;grid-row:2}}
+.guide{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;background:var(--lin);border:1px solid var(--lin);margin-bottom:26px}
+.guide div{background:var(--card);padding:16px 16px 18px;font-size:15px}
+.guide b{display:block;color:var(--ink);font-size:17px;margin-bottom:6px}
+.guide div:nth-child(4) b{color:var(--mar)}
+@media(max-width:820px){.guide{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.guide{grid-template-columns:minmax(0,1fr)}}
+.t2{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 18px;align-items:center;padding:14px 0;border-bottom:1px solid var(--lin)}
+.t2 h4,.t3 h4{margin:0;font-size:18px;color:var(--ink);font-weight:600}
+.t2 h4 small,.t3 h4 small{font-weight:400;color:var(--mut);font-size:14px;margin-left:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--lin);background:var(--bg);border-radius:6px;padding:8px 12px;min-height:44px;cursor:pointer;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--nav);border-color:var(--nav);color:#fff}
+.seg button.k[aria-pressed=true]{background:#82583E;border-color:#82583E}
+@media(max-width:760px){.t2{grid-template-columns:minmax(0,1fr)}}
+.t3{padding:18px 0;border-bottom:1px solid var(--lin)}
+.t3 .tag{display:inline-block;font-size:13px;color:var(--mar);font-weight:600;margin-left:8px}
+.g3{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:16px;margin-top:12px}
+@media(max-width:700px){.g3{grid-template-columns:minmax(0,1fr)}}
+.say{margin-top:10px;padding:12px 14px;background:var(--soft);font-size:15px;border-left:3px solid var(--ink)}
+.say.w{border-left-color:var(--mar)}
+.chk{display:flex;gap:10px;align-items:center;margin:12px 0 0;color:var(--txt);cursor:pointer;min-height:44px}
+.chk input{width:22px;height:22px;min-height:0;margin:0;accent-color:#82583E;flex:none}
+.t4{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 150px minmax(0,1.2fr);gap:12px;align-items:end;padding:14px 0;border-bottom:1px solid var(--lin)}
+.t4 label{margin:0}
+.t4 h4{margin:0 0 10px;font-size:17px;color:var(--ink);font-weight:600;align-self:center}
+.t4 .full{grid-column:1/-1}
+@media(max-width:820px){.t4{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.t4 h4{grid-column:1/-1;margin:0}}
+.sum{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;background:var(--lin);border:1px solid var(--lin);margin:30px 0 20px}
+.sum div{background:var(--card);padding:18px 20px}
+.sum strong{display:block;font-size:40px;line-height:1;color:var(--ink);font-weight:700}
+.sum div:nth-child(2) strong{color:var(--mar)}
+.sum span{font-size:15px;color:var(--mut)}
+@media(max-width:560px){.sum{grid-template-columns:minmax(0,1fr)}}
+ul.dev{margin:0 0 20px;padding-left:20px}
+.empty{padding:22px;background:var(--soft);color:var(--mut)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:34px;padding-top:22px;border-top:1px solid var(--lin)}
+.btn{background:var(--nav);color:#fff;border:0;border-radius:6px;padding:12px 24px;min-height:48px;cursor:pointer;font-weight:600;font-size:16px}
+.btn.s{background:none;color:var(--ink);border:1px solid var(--lin)}
+.btn.m{background:#82583E}
+:root[data-theme=dark] .btn,.dk{}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .btn:not(.s):not(.m){background:#eef1f7;color:#1d2d5c}}
+:root[data-theme=dark] .btn:not(.s):not(.m){background:#eef1f7;color:#1d2d5c}
+#msg{font-size:15px;color:var(--mar);min-height:22px}
+.print{background:var(--soft);margin-top:0}
+.print .wrap{display:flex;flex-wrap:wrap;gap:16px 28px;align-items:center;justify-content:space-between;padding-top:26px;padding-bottom:26px}
+.print h3{font-size:22px;margin-bottom:4px}
+.print p{color:var(--mut);font-size:15px;max-width:60ch}
+@media(max-width:620px){header img{display:none}}
+.mode{display:inline-flex;margin-top:18px;border:1px solid #4a5a8f;border-radius:8px;overflow:hidden}
+.mode a{color:#c9cfe0;text-decoration:none;padding:11px 18px;font-weight:600;font-size:16px;min-height:44px}
+.mode a[aria-selected=true]{background:#c79a78;color:#1d2d5c}
+a.btn{display:inline-flex;align-items:center;text-decoration:none}
+.cafe{border:1px solid var(--lin);padding:18px 22px;margin-bottom:30px}
+.cafe h3{font-size:20px;margin-bottom:10px}
+.cs{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;padding:8px 0;border-bottom:1px solid var(--lin);font-size:16px}
+.cs b{color:var(--mar)}.cs i{font-style:normal;text-align:right;color:var(--mut)}
+.cs.g{background:color-mix(in srgb,var(--mar) 12%,transparent);margin:0 -8px;padding-left:8px;padding-right:8px}
+.cs.g span::after{content:" · trava aqui";color:var(--mar);font-weight:600;font-size:14px}
+.cafe p{margin-top:12px}
+.eqs{padding:26px 0;border-top:1px solid var(--lin)}
+.eqs h3{font-size:24px;margin-bottom:6px;display:flex;gap:12px;align-items:baseline}
+.eqs h3 span{color:var(--mar)}
+.p1{display:grid;grid-template-columns:30px minmax(0,1fr) 200px 96px 44px;gap:10px;align-items:end;padding:10px 0;border-bottom:1px solid var(--lin)}
+.p1 b{color:var(--mar);padding-bottom:12px}
+.p1 label{margin:0}
+@media(max-width:720px){.p1{grid-template-columns:24px minmax(0,1fr) 44px}.p1 label.q{grid-column:2/3}.p1 label.r{grid-column:2/3}}
+.tot{text-align:right;font-weight:700;color:var(--ink);margin-top:10px}
+.seg.multi button[aria-pressed=true]{background:#82583E;border-color:#82583E}
+.prm{background:var(--soft);padding:16px 18px;color:var(--ink);margin:12px 0;line-height:1.6;border-left:3px solid var(--mar)}
+.warn{font-size:14px;color:var(--mut);margin-bottom:14px}
+.warn b{color:var(--mar)}
+.links{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
+footer{background:var(--nav);color:#aeb6cf;font-size:14px}
+footer .wrap{padding-top:18px;padding-bottom:18px}
+</style></head><body>
+<header><div class="wrap">
+<div><h1>Menos tempo, mesma entrega</h1>
+<p id="sub">Gestão do tempo na prática: o líder reorganiza a rotina e a equipe descobre onde cada tarefa trava.</p>
+<div class="mode" role="tablist"><a href="#lider" id="mL">Sou líder</a><a href="#equipe" id="mE">Sou da equipe</a></div></div>
+<img src="logo-escuro.png" alt="Andrade Consultoria">
+</div></header>
+<nav aria-label="Etapas" id="nv"><div class="wrap" id="steps"></div></nav>
+<main><div class="wrap" id="view"></div></main>
+<section class="print"><div class="wrap">
+<div><h3>Prefere imprimir?</h3><p>As mesmas atividades em folhas A4 para preencher à mão.</p></div>
+<div style="display:flex;flex-wrap:wrap;gap:10px"><a class="btn m" href="folhas-do-lider.pdf" download>Folhas do líder (PDF)</a><a class="btn m" href="mapa-da-tarefa.pdf" download>Mapa da tarefa (PDF)</a></div>
+</div></section>
+<footer><div class="wrap">Andrade Consultoria · Pessoas e Organizações · @andrade.consultoria_</div></footer>
+<script>{
+const STEPS=[['Etapa 1','Mapear a rotina'],['Etapa 2','Classificar as tarefas'],['Etapa 3','Avaliar o time'],['Etapa 4','Montar o plano']];
+const TIPOS=[['fazer','Fazer eu'],['delegar','Delegar'],['desenvolver','Desenvolver alguém'],['eliminar','Eliminar ou adiar']];
+const MAT=[['sabe','Já sabe fazer'],['apoio','Sabe, mas precisa de apoio'],['nao','Ainda não tem condições']];
+const MATSAY={sabe:'Combine o resultado esperado e o prazo. Confira na entrega, sem ficar em cima.',apoio:'Explique o passo a passo, faça junto na primeira vez e marque pontos de conferência no caminho.',nao:'Ainda não dá para passar. Ensine antes. Enquanto isso, a tarefa fica com você ou com quem já sabe.'};
+const ACOMP=['Conferir na entrega','Conversa rápida toda semana','Acompanhar todo dia no início','Fazer junto até a pessoa ganhar segurança'];
+const MAT2AC={sabe:0,apoio:1,nao:3};
+const uid=()=>Math.random().toString(36).slice(2,9);
+const T=(nome,horas,prazo)=>({id:uid(),nome,horas,prazo,tipo:'',quem:'',mat:'',eu:false,euOque:'',inicio:'',acomp:'',obs:''});
+const exemplo=()=>({step:0,hA:44,hN:42,pA:6,pN:5,mudou:'Antes eu fechava o relatório da semana no sábado e tinha a equipe completa todos os dias. Agora o time tem uma pessoa a menos por dia e o relatório precisa sair até sexta.',tarefas:[T('Montar a escala da semana',3,'igual'),T('Conferir o estoque e fazer pedidos',8,'menor'),T('Relatório semanal de resultados',5,'menor'),T('Responder mensagens de fornecedores',7,'igual'),T('Treinar quem chegou agora',6,'igual'),T('Reunião rápida diária com a equipe',3,'igual'),T('Conferir o fechamento do caixa',10,'igual'),T('Organizar o arquivo de notas antigas',4,'igual'),T('Apagar incêndios do dia a dia',8,'igual')]});
+const vazio=()=>({step:0,hA:'',hN:'',pA:'',pN:'',mudou:'',tarefas:[T('',0,'igual')]});
+const KEY='andrade-tempo-delegacao-v1';
+let S;
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=v=>{const n=parseFloat(String(v).replace(',','.'));return isFinite(n)&&n>0?n:0};
+const fh=n=>(Math.round(n*10)/10).toString().replace('.',',')+'h';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const nomes=()=>S.tarefas.filter(t=>t.nome.trim());
+const tot=l=>l.reduce((a,t)=>a+num(t.horas),0);
+
+function bars(rows,max){return rows.map(([l,v,c])=>`<div class="bar ${c||''}"><span>${l}</span><i><s style="width:${max?Math.min(100,v/max*100):0}%"></s></i><em>${fh(v)}</em></div>`).join('')}
+function balance1(){const h=tot(nomes()),d=num(S.hN),dif=h-d,max=Math.max(h,d,num(S.hA))||1;
+ const t=!d?'Preencha as horas de agora para ver o balanço':dif>0?`Faltam ${fh(dif)} na sua semana`:`Sobram ${fh(-dif)} na sua semana`;
+ return `<div class="bal"><h3>${t}</h3><p>As tarefas que você listou, comparadas com o tempo que você tem agora.</p>${bars([['Suas tarefas',h,'m'],['Tempo de antes',num(S.hA),'o'],['Tempo de agora',d]],max)}</div>`}
+function balance2(){const l=nomes(),by=k=>tot(l.filter(t=>t.tipo===k)),d=num(S.hN),fica=by('fazer')+tot(l.filter(t=>!t.tipo)),max=Math.max(tot(l),d)||1;
+ const t=!d?'Volte à etapa 1 e preencha o tempo de agora':fica>d?`Ainda ficam ${fh(fica-d)} além do seu tempo`:`O que fica com você cabe na semana`;
+ return `<div class="bal"><h3>${t}</h3><p>Tarefas sem classificação contam como suas até você decidir.</p>${bars([['Fica com você',fica],['Delegar',by('delegar'),'m'],['Desenvolver alguém',by('desenvolver'),'m'],['Eliminar ou adiar',by('eliminar'),'o'],['Tempo de agora',d,'o']],max)}</div>`}
+
+const V=[
+()=>`<div class="lead"><h2>Primeiro, enxergue a rotina como ela é hoje.</h2><p>Compare o tempo e as pessoas que você tinha com o que tem agora. Depois liste tudo o que você faz numa semana normal, com o tempo aproximado de cada tarefa.</p></div>
+<p class="ex">${S.ex?'Os dados abaixo são um exemplo para você ver como funciona.':''}<button data-a="limpar">Começar em branco</button><button data-a="exemplo">Ver exemplo</button></p>
+<div class="duo"><div><h3>Antes</h3><label>Horas de trabalho por semana<input id="hA" inputmode="decimal" value="${esc(S.hA)}"></label><label>Pessoas no time, por dia<input id="pA" inputmode="numeric" value="${esc(S.pA)}"></label></div>
+<div><h3>Agora</h3><label>Horas de trabalho por semana<input id="hN" inputmode="decimal" value="${esc(S.hN)}"></label><label>Pessoas no time, por dia<input id="pN" inputmode="numeric" value="${esc(S.pN)}"></label></div></div>
+<label class="big">O que você fazia com mais tempo e agora precisa entregar em menos tempo?<textarea id="mudou">${esc(S.mudou)}</textarea></label>
+<h3 class="sec">Suas tarefas da semana</h3><p class="hint">Inclua também o que não aparece em lugar nenhum, como resolver imprevistos e responder mensagens.</p>
+<div class="rows">${S.tarefas.map(t=>`<div class="t1"><label>Tarefa<input data-f="nome" data-id="${t.id}" value="${esc(t.nome)}"></label><label>Horas/semana<input data-f="horas" data-id="${t.id}" inputmode="decimal" value="${esc(t.horas||'')}"></label><label>Prazo agora<select data-f="prazo" data-id="${t.id}"><option value="igual"${t.prazo==='igual'?' selected':''}>Igual</option><option value="menor"${t.prazo==='menor'?' selected':''}>Menor</option></select></label><button class="x" data-a="del" data-id="${t.id}" aria-label="Remover tarefa">×</button></div>`).join('')}</div>
+<button class="add" data-a="add">Adicionar tarefa</button><div id="b1">${balance1()}</div>`,
+()=>{const l=nomes();return `<div class="lead"><h2>Agora, decida o destino de cada tarefa.</h2><p>Nem tudo precisa passar pelas suas mãos. Olhe uma tarefa por vez e escolha um dos quatro caminhos.</p></div>
+<div class="guide"><div><b>Fazer eu</b>Só você pode fazer, ou não pode esperar.</div><div><b>Delegar</b>Alguém do time já consegue entregar do jeito esperado.</div><div><b>Desenvolver alguém</b>Alguém pode assumir, mas precisa aprender antes.</div><div><b>Eliminar ou adiar</b>Se ninguém fizer esta semana, nada importante se perde.</div></div>
+${l.length?`<div class="rows">${l.map(t=>`<div class="t2"><h4>${esc(t.nome)}<small>${fh(num(t.horas))}${t.prazo==='menor'?' · prazo menor':''}</small></h4><div class="seg">${TIPOS.map(([k,n])=>`<button class="${k==='eliminar'?'k':''}" data-a="tipo" data-id="${t.id}" data-v="${k}" aria-pressed="${t.tipo===k}">${n}</button>`).join('')}</div></div>`).join('')}</div><div id="b2">${balance2()}</div>`:'<p class="empty">Volte à etapa 1 e liste suas tarefas.</p>'}`},
+()=>{const l=nomes().filter(t=>t.tipo&&t.tipo!=='eliminar');return `<div class="lead"><h2>Quem do time pode assumir, e em que ponto está?</h2><p>Para cada tarefa que vai sair das suas mãos, escolha a pessoa e seja honesto sobre o quanto ela já sabe. Se quem precisa aprender algo é você, registre também.</p></div>
+${l.length?`<div class="rows">${l.map(t=>{const sai=t.tipo==='delegar'||t.tipo==='desenvolver';return `<div class="t3"><h4>${esc(t.nome)}<span class="tag">${TIPOS.find(x=>x[0]===t.tipo)[1]}</span></h4>
+${sai?`<div class="g3"><label>Quem vai assumir<input data-f="quem" data-id="${t.id}" value="${esc(t.quem)}"></label><div><span style="font-size:15px;color:var(--mut)">Como essa pessoa está hoje nesta tarefa</span><div class="seg" style="margin-top:6px">${MAT.map(([k,n])=>`<button data-a="mat" data-id="${t.id}" data-v="${k}" aria-pressed="${t.mat===k}">${n}</button>`).join('')}</div></div></div>
+${t.mat?`<p class="say${t.mat==='nao'?' w':''}">${MATSAY[t.mat]}</p>`:''}`:''}
+<label class="chk"><input type="checkbox" data-f="eu" data-id="${t.id}"${t.eu?' checked':''}> Eu, líder, preciso desenvolver algo para esta tarefa andar</label>
+${t.eu?`<label>O que você precisa desenvolver<input data-f="euOque" data-id="${t.id}" value="${esc(t.euOque)}"></label>`:''}</div>`}).join('')}</div>`:'<p class="empty">Classifique as tarefas na etapa 2 para continuar.</p>'}`},
+()=>{const l=nomes().filter(t=>t.tipo&&t.tipo!=='eliminar'),el=nomes().filter(t=>t.tipo==='eliminar'),lib=tot(nomes().filter(t=>t.tipo==='delegar'||t.tipo==='eliminar'||(t.tipo==='desenvolver'&&t.mat!=='nao'))),dv=nomes().filter(t=>t.eu&&t.euOque.trim()),pend=nomes().filter(t=>!t.tipo).length;
+return `<div class="lead"><h2>Feche o combinado: quem, a partir de quando e como acompanhar.</h2><p>Um plano só funciona se cada pessoa souber o que assume e quando você vai conferir. O acompanhamento já vem sugerido pela etapa 3. Ajuste se precisar.</p></div>
+<div class="sum"><div><strong>${fh(lib)}</strong><span>saem da sua semana</span></div><div><strong>${l.filter(t=>t.tipo!=='fazer').length}</strong><span>tarefas passam para o time</span></div><div><strong>${dv.length}</strong><span>pontos para você desenvolver</span></div></div>
+${pend?`<p class="hint">${pend} tarefa(s) ainda sem classificação na etapa 2.</p>`:''}
+${l.length?`<div class="rows">${l.map(t=>{const q=t.tipo==='fazer'?'Eu':t.quem,ac=t.acomp||(t.tipo==='fazer'?'':ACOMP[MAT2AC[t.mat]]||'');return `<div class="t4"><h4>${esc(t.nome)}</h4><label>Quem assume<input data-f="quem" data-id="${t.id}" value="${esc(q)}"${t.tipo==='fazer'?' disabled':''}></label><label>A partir de<input type="date" data-f="inicio" data-id="${t.id}" value="${esc(t.inicio)}"></label><label>Como acompanhar<select data-f="acomp" data-id="${t.id}"><option value="">Escolha</option>${ACOMP.map(a=>`<option${a===ac?' selected':''}>${a}</option>`).join('')}</select></label><label class="full">O que ficou combinado<input data-f="obs" data-id="${t.id}" value="${esc(t.obs)}"></label></div>`}).join('')}</div>`:'<p class="empty">Sem tarefas classificadas ainda.</p>'}
+${el.length?`<h3 class="sec" style="margin-top:30px">Deixar de fazer ou adiar</h3><p class="hint">Combine com quem precisa saber e marque quando vai revisar a decisão.</p><div class="rows">${el.map(t=>`<div class="t4"><h4>${esc(t.nome)}</h4><label class="full" style="grid-column:2/-1">Revisar a decisão em<input type="date" data-f="inicio" data-id="${t.id}" value="${esc(t.inicio)}"></label></div>`).join('')}</div>`:''}
+${dv.length?`<h3 class="sec" style="margin-top:30px">O que eu preciso desenvolver</h3><ul class="dev">${dv.map(t=>`<li>${esc(t.euOque)} <span style="color:var(--mut)">(${esc(t.nome)})</span></li>`).join('')}</ul>`:''}
+<div class="foot" style="justify-content:flex-start"><button class="btn m" data-a="copiar">Copiar o plano</button><span id="msg"></span></div>`}];
+
+
+const EQ0=()=>({tarefa:'',funcao:'',passos:[{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''},{t:'',d:'',m:''}],trava:'',causa:[],muda:[],ideia:'',testar:'',quem:'',certo:''});
+const DEST=[['eu','Preciso fazer eu'],['outro','Outra pessoa pode'],['tirar','Dá para tirar']];
+const CAUSAS=['Fico esperando alguém ou alguma coisa','Procuro material ou informação','Tenho que refazer','Sou interrompido no meio','A informação chega atrasada ou errada'];
+const MUDA=['Tirar','Juntar com outro passo','Fazer ao mesmo tempo que outro','Passar para outra pessoa','Fazer de um jeito mais simples','Usar uma ferramenta ou modelo pronto'];
+const E=()=>S.eq||(S.eq=EQ0());
+function prompt(){const e=E(),ps=e.passos.filter(p=>p.t.trim()).map(p=>p.t.trim()).join('; '),tv=e.passos[+e.trava-1];
+ return `Eu trabalho como ${e.funcao.trim()||'(sua função)'}. Uma tarefa minha é ${(t=>t?t[0].toLowerCase()+t.slice(1):'(a tarefa)')(e.tarefa.trim())}. Hoje faço assim: ${ps||'(os passos)'}. Onde mais demoro é ${tv&&tv.t.trim()?tv.t.trim():'(o passo que trava)'}${e.causa.length?', porque '+e.causa.join(', ').toLowerCase():''}. Me dê 3 ideias simples para fazer isso em menos tempo, sem gastar dinheiro.`}
+function eqTot(){return E().passos.reduce((a,p)=>a+num(p.m),0)}
+function VE(){const e=E();return `<div class="lead"><h2>Para onde vai o tempo de uma tarefa?</h2><p>Escolha uma tarefa sua, escreva o passo a passo e descubra onde ela trava. Depois pesquise um jeito de fazer em menos tempo.</p></div>
+<div class="cafe"><h3>Exemplo: passar um café</h3>
+<div class="cs"><b>1</b><span>Encher a chaleira e colocar no fogo</span><i>1 min</i></div>
+<div class="cs g"><b>2</b><span>Esperar a água ferver</span><i>5 min</i></div>
+<div class="cs"><b>3</b><span>Procurar o pó, o filtro e o coador</span><i>2 min</i></div>
+<div class="cs"><b>4</b><span>Passar o café</span><i>3 min</i></div>
+<div class="cs" style="border:0"><b>5</b><span>Lavar e guardar</span><i>2 min</i></div>
+<p><b style="color:var(--ink)">Total: 13 minutos.</b> Se o passo 3 for feito enquanto a água ferve, e o filtro ficar sempre no mesmo lugar, o café fica pronto em <b style="color:var(--ink)">11 minutos</b>. Ninguém correu mais. O processo é que mudou.</p></div>
+<div class="eqs"><h3><span>1</span>Minha tarefa, passo a passo</h3><p class="hint">Uma tarefa que se repete e que hoje está mais apertada no prazo.</p>
+<label>Minha tarefa<input data-e="tarefa" value="${esc(e.tarefa)}"></label>
+<div class="rows">${e.passos.map((p,i)=>`<div class="p1"><b>${i+1}</b><label class="q">Passo<input data-p="${i}" data-pf="t" value="${esc(p.t)}"></label><label class="r">Quem faz<select data-p="${i}" data-pf="d"><option value="">Escolha</option>${DEST.map(([k,n])=>`<option value="${k}"${p.d===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="r">Minutos<input data-p="${i}" data-pf="m" inputmode="numeric" value="${esc(p.m)}"></label><button class="x" data-a="pdel" data-i="${i}" aria-label="Remover passo">×</button></div>`).join('')}</div>
+<button class="add" data-a="padd">Adicionar passo</button><p class="tot" id="tot">Total hoje: ${eqTot()} min</p></div>
+<div class="eqs"><h3><span>2</span>Onde a tarefa trava?</h3>
+<label>O passo que mais atrasa<select data-e="trava"><option value="">Escolha o passo</option>${e.passos.map((p,i)=>p.t.trim()?`<option value="${i+1}"${e.trava==i+1?' selected':''}>${i+1}. ${esc(p.t)}</option>`:'').join('')}</select></label>
+<p class="hint" style="margin:6px 0 8px">Por quê? Marque o que mais acontece.</p>
+<div class="seg multi">${CAUSAS.map(c=>`<button data-a="tg" data-k="causa" data-v="${esc(c)}" aria-pressed="${e.causa.includes(c)}">${c}</button>`).join('')}</div></div>
+<div class="eqs"><h3><span>3</span>O que dá para mudar nesse passo?</h3>
+<div class="seg multi">${MUDA.map(c=>`<button data-a="tg" data-k="muda" data-v="${esc(c)}" aria-pressed="${e.muda.includes(c)}">${c}</button>`).join('')}</div></div>
+<div class="eqs"><h3><span>4</span>Pesquise além do que você já conhece</h3>
+<p class="hint">Tire 5 minutos para perguntar a uma inteligência artificial ou pesquisar no Google. A pergunta abaixo se monta sozinha com o que você preencheu.</p>
+<label>Minha função<input data-e="funcao" value="${esc(e.funcao)}"></label>
+<div class="prm" id="prm">${esc(prompt())}</div>
+<div class="links"><button class="btn m" data-a="cprm">Copiar a pergunta</button><a class="btn s" href="https://chatgpt.com/" target="_blank" rel="noopener">Abrir ChatGPT</a><a class="btn s" href="https://gemini.google.com/" target="_blank" rel="noopener">Abrir Gemini</a><a class="btn s" href="https://www.google.com/" target="_blank" rel="noopener">Abrir Google</a></div>
+<p class="warn"><b>Não coloque</b> nome de cliente, de colega, valores ou dados da empresa na pesquisa. Descrever a tarefa de forma geral já basta.</p>
+<label>A ideia que eu achei<textarea data-e="ideia">${esc(e.ideia)}</textarea></label></div>
+<div class="eqs"><h3><span>5</span>Minha melhoria da semana</h3>
+<label>O que eu vou testar<input data-e="testar" value="${esc(e.testar)}"></label>
+<label>Preciso de quem para isso<input data-e="quem" value="${esc(e.quem)}"></label>
+<label>Como vou saber se deu certo<input data-e="certo" value="${esc(e.certo)}"></label>
+<div class="foot" style="justify-content:flex-start"><button class="btn m" data-a="ceq">Copiar meu mapa</button><button class="btn s" data-a="eqlimpar">Começar de novo</button><span id="msg"></span></div></div>`}
+function eqText(){const e=E();let o=`MAPA DA MINHA TAREFA\nTarefa: ${e.tarefa}\n\nPasso a passo:\n`;
+ e.passos.filter(p=>p.t.trim()).forEach((p,i)=>{o+=`${i+1}. ${p.t}${p.d?' ('+DEST.find(x=>x[0]===p.d)[1].toLowerCase()+')':''}${p.m?' - '+p.m+' min':''}\n`});
+ o+=`Total hoje: ${eqTot()} min\n`;if(e.trava)o+=`\nOnde trava: passo ${e.trava}${e.causa.length?' ('+e.causa.join(', ').toLowerCase()+')':''}\n`;
+ if(e.muda.length)o+=`O que dá para mudar: ${e.muda.join(', ').toLowerCase()}\n`;if(e.ideia)o+=`\nIdeia que achei: ${e.ideia}\n`;
+ if(e.testar)o+=`\nVou testar: ${e.testar}\n`;if(e.quem)o+=`Preciso de: ${e.quem}\n`;if(e.certo)o+=`Vou saber que deu certo quando: ${e.certo}\n`;return o}
+function steps(){$('steps').innerHTML=STEPS.map(([a,b],i)=>`<button data-go="${i}"${S.step===i?' aria-current="step"':''}><b>${a}</b><span>${b}</span></button>`).join('')}
+function render(focus){const eqm=S.mode==='equipe';$('nv').hidden=eqm;$('mL').setAttribute('aria-selected',!eqm);$('mE').setAttribute('aria-selected',eqm);
+ if(eqm){$('view').innerHTML=VE()}else{steps();$('view').innerHTML=V[S.step]()+`<div class="foot">${S.step?`<button class="btn s" data-go="${S.step-1}">Voltar</button>`:'<span></span>'}${S.step<3?`<button class="btn" data-go="${S.step+1}">Próxima etapa</button>`:''}</div>`}
+ if(focus){const e=document.querySelector(focus);e&&e.focus()}}
+function get(id){return S.tarefas.find(t=>t.id===id)}
+function planText(){const l=nomes();let o='PLANO: MENOS TEMPO, MESMA ENTREGA\n\n';
+ l.filter(t=>t.tipo&&t.tipo!=='eliminar').forEach(t=>{o+=`- ${t.nome}: ${t.tipo==='fazer'?'Eu':t.quem||'(definir)'}${t.inicio?', a partir de '+t.inicio.split('-').reverse().join('/'):''}${(t.acomp||(t.tipo!=='fazer'?ACOMP[MAT2AC[t.mat]]:''))?', '+(t.acomp||ACOMP[MAT2AC[t.mat]]).toLowerCase():''}${t.obs?'. '+t.obs:''}\n`});
+ const el=l.filter(t=>t.tipo==='eliminar');if(el.length)o+='\nDeixar de fazer ou adiar:\n'+el.map(t=>'- '+t.nome).join('\n')+'\n';
+ const dv=l.filter(t=>t.eu&&t.euOque.trim());if(dv.length)o+='\nO que eu preciso desenvolver:\n'+dv.map(t=>'- '+t.euOque).join('\n')+'\n';return o}
+
+document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]');if(g){S.step=+g.dataset.go;save();render();scrollTo({top:document.querySelector('nav').offsetTop,behavior:'smooth'});return}
+ const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=get(b.dataset.id);
+ if(a==='add'){S.tarefas.push(T('',0,'igual'));save();render();const ins=document.querySelectorAll('.t1 input[data-f=nome]');ins[ins.length-1].focus()}
+ else if(a==='del'){S.tarefas=S.tarefas.filter(x=>x!==t);if(!S.tarefas.length)S.tarefas.push(T('',0,'igual'));save();render()}
+ else if(a==='tipo'){t.tipo=t.tipo===b.dataset.v?'':b.dataset.v;if(t.tipo==='eliminar'||t.tipo==='fazer'){t.mat='';t.acomp=''}save();render(`[data-a=tipo][data-id="${t.id}"][data-v="${b.dataset.v}"]`)}
+ else if(a==='mat'){t.mat=t.mat===b.dataset.v?'':b.dataset.v;t.acomp='';if(t.mat==='nao'&&t.tipo==='delegar')t.tipo='desenvolver';save();render(`[data-a=mat][data-id="${t.id}"][data-v="${b.dataset.v}"]`)}
+ else if(a==='limpar'){S={...vazio(),mode:'lider',eq:S.eq};save();render()}
+ else if(a==='exemplo'){S={...exemplo(),ex:1,mode:'lider',eq:S.eq};save();render()}
+ else if(a==='padd'){E().passos.push({t:'',d:'',m:''});save();render();const ins=document.querySelectorAll('[data-pf=t]');ins[ins.length-1].focus()}
+ else if(a==='pdel'){const e=E();e.passos.splice(+b.dataset.i,1);if(!e.passos.length)e.passos.push({t:'',d:'',m:''});if(+e.trava>e.passos.length)e.trava='';save();render()}
+ else if(a==='tg'){const l=E()[b.dataset.k],v=b.dataset.v,i=l.indexOf(v);i<0?l.push(v):l.splice(i,1);save();render(`[data-a=tg][data-k=${b.dataset.k}][data-v="${CSS.escape(v)}"]`)}
+ else if(a==='eqlimpar'){S.eq=EQ0();save();render()}
+ else if(a==='cprm'||a==='ceq'){const t=a==='cprm'?prompt():eqText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
+  if(a==='ceq')$('msg').textContent=ok?'Copiado. Cole no WhatsApp ou no e-mail.':'Não foi possível copiar aqui.';else b.textContent=ok?'Pergunta copiada':'Selecione e copie o texto'}
+ else if(a==='copiar'){try{await navigator.clipboard.writeText(planText());$('msg').textContent='Plano copiado. Cole no WhatsApp ou no e-mail.'}catch(_){$('msg').textContent='Não foi possível copiar aqui.'}}});
+document.addEventListener('input',e=>{const el=e.target;
+ if(el.dataset.e||el.dataset.p){const q=E();if(el.dataset.e)q[el.dataset.e]=el.value;else q.passos[+el.dataset.p][el.dataset.pf]=el.value;save();
+  const pr=$('prm');if(pr)pr.textContent=prompt();const tt=$('tot');if(tt)tt.textContent='Total hoje: '+eqTot()+' min';
+  if(el.dataset.pf==='t'){const sel=document.querySelector('[data-e=trava]');if(sel){const v=q.trava;sel.innerHTML='<option value="">Escolha o passo</option>'+q.passos.map((p,i)=>p.t.trim()?`<option value="${i+1}"${v==i+1?' selected':''}>${i+1}. ${esc(p.t)}</option>`:'').join('')}}
+  return}
+ if(['hA','hN','pA','pN','mudou'].includes(el.id)){S[el.id]=el.value;S.ex=0}
+ else if(el.dataset.f){const t=get(el.dataset.id);if(!t)return;t[el.dataset.f]=el.type==='checkbox'?el.checked:el.value;S.ex=0;
+  if(el.dataset.f==='eu'){save();render(`[data-f=eu][data-id="${t.id}"]`);return}}
+ else return;save();if(S.step===0)$('b1').innerHTML=balance1()});
+document.addEventListener('change',e=>{if(e.target.dataset.e||e.target.dataset.p){const q=E();if(e.target.dataset.e)q[e.target.dataset.e]=e.target.value;else q.passos[+e.target.dataset.p][e.target.dataset.pf]=e.target.value;save();const pr=$('prm');if(pr)pr.textContent=prompt();return}if(e.target.dataset.f==='prazo'||e.target.dataset.f==='acomp')save()});
+
+function route(){const h=location.hash.slice(1);if(h==='equipe'||h==='lider'){S.mode=h==='equipe'?'equipe':'lider';save();render()}}
+function start(){try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(!S||!Array.isArray(S.tarefas))S={...exemplo(),ex:1};
+ const h=location.hash.slice(1);if(h==='equipe'||h==='lider')S.mode=h;render()}
+addEventListener('hashchange',route);
+start();
+}</script>
+</body></html>
