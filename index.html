@@ -135,6 +135,7 @@ a.btn{display:inline-flex;align-items:center;text-decoration:none}
 .warn b{color:var(--mar)}
 .links{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 16px}
 .allb{border-style:dashed!important;color:var(--mar)!important}
+.snapm{border:0!important;padding:28px!important;overflow:visible!important}.snapm .rmeta{grid-template-columns:2fr 2fr 1fr!important}.snapm .rsum{grid-template-columns:repeat(4,minmax(0,1fr))!important}.snapm .rt{font-size:14px!important}.rv{font-weight:600;color:var(--ink);padding-top:4px}
 .ractions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:24px}
 #rep{border:1px solid var(--lin);padding:28px}
 #rep h2{font-size:28px}#rep h3{font-size:19px;margin:26px 0 10px}
@@ -304,7 +305,26 @@ ${e.passos.map((p,i)=>p.t.trim()?`<tr${e.trava.includes(String(i+1))?' class="tv
 <h3>3. O que dá para mudar</h3>${e.muda.length?`<ul>${e.muda.map(c=>`<li>${c}</li>`).join('')}</ul>`:'<p class="hint">Não marcado.</p>'}
 <h3>4. Ideia da pesquisa</h3><p>${esc(e.ideia)||'-'}</p>
 <h3>5. Minha melhoria da semana</h3><table class="rt"><tr><td>O que vou testar</td><td>${esc(e.testar)||'-'}</td></tr><tr><td>Preciso de</td><td>${esc(e.quem)||'-'}</td></tr><tr><td>Vou saber que deu certo quando</td><td>${esc(e.certo)||'-'}</td></tr></table>`}
-function VR(){return `<div class="noprint ractions"><button class="btn s" data-a="repx">Voltar</button><button class="btn" data-a="print">Imprimir ou salvar em PDF</button><button class="btn m" data-a="rcopy">Copiar relatório</button><span id="rmsg"></span></div><article id="rep">${S.rep==='equipe'?repEquipe():repLider()}</article>`}
+
+function loadJs(src){return new Promise((ok,no)=>{if(document.querySelector(`script[src="${src}"]`))return ok();const t=document.createElement('script');t.src=src;t.onload=ok;t.onerror=no;document.head.appendChild(t)})}
+async function snap(kind,btn){const m=$('rmsg'),old=btn.textContent;btn.disabled=true;btn.textContent='Gerando...';m.textContent='';
+ let box;
+ try{await loadJs('js/html2canvas.min.js');if(kind==='pdf')await loadJs('js/jspdf.umd.min.js');await document.fonts.ready;
+  box=document.createElement('div');box.style.cssText='position:fixed;left:-10000px;top:0;width:794px;background:#fff';
+  const c=$('rep').cloneNode(true);c.id='rep';c.classList.add('snapm');c.querySelectorAll('input').forEach(i=>{const sp=document.createElement('div');sp.className='rv';sp.textContent=i.value||'-';i.replaceWith(sp)});
+  box.appendChild(c);document.body.appendChild(box);
+  const top=c.getBoundingClientRect().top,cuts=[...c.querySelectorAll('tr,h3,p,li,ul,.rsum,.rmeta,.rh,table')].map(el=>Math.round((el.getBoundingClientRect().bottom-top)*2)).sort((x,y)=>x-y);
+  const cv=await html2canvas(c,{scale:2,backgroundColor:'#ffffff',useCORS:true});
+  const nome=('relatorio-'+(S.rn||(S.rep==='equipe'?'mapa-da-tarefa':'plano-do-lider'))).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^\w-]+/g,'-').toLowerCase();
+  if(kind==='png'){const a=document.createElement('a');a.download=nome+'.png';a.href=cv.toDataURL('image/png');document.body.appendChild(a);a.click();a.remove()}
+  else{const {jsPDF}=window.jspdf,pdf=new jsPDF({unit:'mm',format:'a4'}),W=190,H=277,pxmm=cv.width/W,ph=Math.floor(H*pxmm);
+   for(let y=0,i=0;y<cv.height-4;i++){let e=y+ph;if(e<cv.height){const ok=cuts.filter(v=>v>y+ph*.5&&v<=e);if(ok.length)e=ok[ok.length-1]+6}else e=cv.height;const h=e-y,pc=document.createElement('canvas');pc.width=cv.width;pc.height=h;const g=pc.getContext('2d');g.fillStyle='#fff';g.fillRect(0,0,pc.width,h);g.drawImage(cv,0,y,cv.width,h,0,0,cv.width,h);
+    if(i)pdf.addPage();pdf.addImage(pc.toDataURL('image/jpeg',.92),'JPEG',10,10,W,h/pxmm);y=e}
+   pdf.save(nome+'.pdf')}
+  m.textContent='Pronto. O arquivo foi para a pasta de downloads.'}
+ catch(err){m.textContent='Não deu para gerar aqui. Use o botão Imprimir e escolha "Salvar como PDF".'}
+ finally{if(box)box.remove();btn.disabled=false;btn.textContent=old}}
+function VR(){return `<div class="noprint ractions"><button class="btn s" data-a="repx">Voltar</button><button class="btn" data-a="snap" data-k="pdf">Baixar PDF</button><button class="btn" data-a="snap" data-k="png">Baixar imagem</button><button class="btn s" data-a="print">Imprimir</button><button class="btn s" data-a="rcopy">Copiar texto</button><span id="rmsg"></span></div><article id="rep">${S.rep==='equipe'?repEquipe():repLider()}</article>`}
 function steps(){$('steps').innerHTML=STEPS.map(([a,b],i)=>`<button data-go="${i}"${S.step===i?' aria-current="step"':''}><b>${a}</b><span>${b}</span></button>`).join('')}
 function render(focus){const eqm=S.mode==='equipe';$('nv').hidden=eqm;$('mL').setAttribute('aria-selected',!eqm);$('mE').setAttribute('aria-selected',eqm);
  if(S.rep){$('nv').hidden=true;$('view').innerHTML=VR()}else if(eqm){$('view').innerHTML=VE()}else{steps();$('view').innerHTML=V[S.step]()+`<div class="foot">${S.step?`<button class="btn s" data-go="${S.step-1}">Voltar</button>`:'<span></span>'}${S.step<3?`<button class="btn" data-go="${S.step+1}">Próxima etapa</button>`:''}</div>`}
@@ -330,6 +350,7 @@ document.addEventListener('click',async e=>{const g=e.target.closest('[data-go]'
  else if(a==='rep'){S.rep=b.dataset.k;if(!S.rd)S.rd=hoje();save();render();scrollTo(0,0)}
  else if(a==='repx'){S.rep=null;save();render()}
  else if(a==='print'){window.print()}
+ else if(a==='snap'){snap(b.dataset.k,b)}
  else if(a==='rcopy'){let ok=false;try{await navigator.clipboard.writeText($('rep').innerText);ok=true}catch(_){}$('rmsg').textContent=ok?'Relatório copiado.':'Não foi possível copiar aqui.'}
  else if(a==='eqlimpar'){S.eq=EQ0();save();render()}
  else if(a==='cprm'||a==='ceq'){const t=a==='cprm'?prompt():eqText();let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(_){}
